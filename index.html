@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comunicador Acessível</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+  }
+
+  #buttons-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .speech-btn {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    background: #fff;
+    border: 2px solid #ccc;
+    border-radius: 12px;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+    overflow: hidden;
+  }
+
+  .speech-btn:hover {
+    transform: scale(1.05);
+  }
+
+  .speech-btn img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+  }
+
+  .speech-btn p {
+    margin: 5px 0 0 0;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .delete-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: #ff4d4d;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    font-size: 14px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .edit-mode .delete-btn {
+    display: flex;
+  }
+
+  #add-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #add-section input {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    width: 250px;
+  }
+
+  #add-section button {
+    padding: 10px 18px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background-color: #007bff;
+    color: #fff;
+  }
+
+  #add-section button:hover {
+    background-color: #0056b3;
+  }
+</style>
+</head>
+<body>
+  <h1>Comunicador Acessível</h1>
+
+  <div id="buttons-container"></div>
+
+  <div id="add-section">
+    <input type="text" id="textInput" placeholder="Texto que será falado">
+    <input type="text" id="imgInput" placeholder="Cole o link da imagem (URL)">
+    <button onclick="confirmAdd()">Adicionar botão</button>
+    <button onclick="toggleEditMode()">Editar</button>
+  </div>
+
+<script>
+  const container = document.getElementById('buttons-container');
+  let editMode = false;
+
+  const defaultButtons = [
+    { text: "Estou com sede", img: "https://cdn-icons-png.flaticon.com/512/415/415749.png" },
+    { text: "Estou com fome", img: "https://cdn-icons-png.flaticon.com/512/1046/1046784.png" },
+    { text: "Preciso ir ao banheiro", img: "https://as2.ftcdn.net/jpg/03/19/20/17/1000_F_319201793_6aqMNRkPV9IcVCTxnM8vqE0b32fg9SJ5.jpg" }
+  ];
+
+  function speak(text) {
+    const voice = new SpeechSynthesisUtterance(text);
+    voice.lang = "pt-BR";
+    speechSynthesis.speak(voice);
+  }
+
+  function createButton(text, imgSrc) {
+    const btn = document.createElement("div");
+    btn.classList.add("speech-btn");
+
+    const img = document.createElement("img");
+    img.src = imgSrc;
+
+    if (text === "Preciso ir ao banheiro") {
+      img.style.width = "80px";
+      img.style.height = "80px";
+      img.style.objectFit = "cover";
+    }
+
+    const label = document.createElement("p");
+    label.textContent = text;
+
+    const del = document.createElement("button");
+    del.textContent = "×";
+    del.classList.add("delete-btn");
+    del.onclick = e => {
+      e.stopPropagation();
+      btn.remove();
+    };
+
+    btn.appendChild(del);
+    btn.appendChild(img);
+    btn.appendChild(label);
+    btn.onclick = () => speak(text);
+
+    container.appendChild(btn);
+  }
+
+  function confirmAdd() {
+    const text = document.getElementById("textInput").value.trim();
+    const img = document.getElementById("imgInput").value.trim();
+    if (!text || !img) {
+      alert("Preencha o texto e a imagem antes de adicionar!");
+      return;
+    }
+    createButton(text, img);
+    document.getElementById("textInput").value = "";
+    document.getElementById("imgInput").value = "";
+  }
+
+  function toggleEditMode() {
+    editMode = !editMode;
+    container.classList.toggle("edit-mode", editMode);
+    if (editMode) {
+      alert("Modo edição ativado — toque no X para excluir um botão.");
+    }
+  }
+
+  defaultButtons.forEach(b => createButton(b.text, b.img));
+</script>
+</body>
+</html>
